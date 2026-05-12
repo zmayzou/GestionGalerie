@@ -1,0 +1,399 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .hero-section {
+        position: relative;
+        overflow: hidden;
+        border-radius: 34px;
+        padding: 90px 40px;
+        margin-bottom: 70px;
+        background:
+            linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+        border: 1px solid rgba(255,255,255,0.16);
+        box-shadow: 0 35px 100px rgba(0,0,0,0.35);
+    }
+
+    .hero-section::before {
+        content: "";
+        position: absolute;
+        width: 420px;
+        height: 420px;
+        background: radial-gradient(circle, rgba(56,189,248,0.35), transparent 65%);
+        top: -160px;
+        right: -120px;
+    }
+
+    .hero-section::after {
+        content: "";
+        position: absolute;
+        width: 380px;
+        height: 380px;
+        background: radial-gradient(circle, rgba(139,92,246,0.35), transparent 65%);
+        bottom: -170px;
+        left: -120px;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.09);
+        border: 1px solid rgba(255,255,255,0.18);
+        color: rgba(255,255,255,0.8);
+        margin-bottom: 22px;
+        font-weight: 600;
+    }
+
+    .hero-title {
+        font-size: clamp(2.8rem, 7vw, 5.8rem);
+        font-weight: 900;
+        line-height: 0.95;
+        letter-spacing: -3px;
+        margin-bottom: 25px;
+    }
+
+    .hero-title span {
+        background: linear-gradient(135deg, #38bdf8, #8b5cf6, #ec4899);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero-text {
+        max-width: 680px;
+        margin: 0 auto 35px;
+        color: rgba(255,255,255,0.72);
+        font-size: 1.2rem;
+    }
+
+    .hero-actions {
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        margin-bottom: 28px;
+    }
+
+    .section-title {
+        font-weight: 900;
+        letter-spacing: -1px;
+        margin-bottom: 6px;
+    }
+
+    .section-subtitle {
+        color: rgba(255,255,255,0.58);
+        margin: 0;
+    }
+
+    .photo-card img {
+        height: 270px;
+        object-fit: cover;
+    }
+
+    .album-card {
+        min-height: 220px;
+        position: relative;
+    }
+
+    .album-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(56,189,248,0.35), rgba(139,92,246,0.35));
+        font-size: 1.8rem;
+        margin-bottom: 22px;
+    }
+
+    .privacy-pill {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.14);
+        color: rgba(255,255,255,0.72);
+        font-size: 0.85rem;
+    }
+
+    .empty-state {
+        padding: 55px;
+        border-radius: 26px;
+        text-align: center;
+        background: rgba(255,255,255,0.07);
+        border: 1px dashed rgba(255,255,255,0.18);
+        color: rgba(255,255,255,0.65);
+    }
+
+    .stats-row {
+        margin-top: 50px;
+    }
+
+    .stat-box {
+        padding: 22px;
+        border-radius: 24px;
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,255,255,0.13);
+        text-align: center;
+    }
+
+    .stat-box h3 {
+        font-weight: 900;
+        margin-bottom: 5px;
+    }
+
+    .stat-box p {
+        margin: 0;
+        color: rgba(255,255,255,0.58);
+    }
+
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 65px 24px;
+        }
+
+        .section-header {
+            display: block;
+        }
+    }
+</style>
+
+<section class="hero-section text-center">
+
+    <div class="hero-content">
+
+        <div class="hero-badge">
+            ✨ Your visual world, beautifully organized
+        </div>
+
+        <h1 class="hero-title">
+            Welcome to <br>
+            <span>Galerie</span>
+        </h1>
+
+        <p class="hero-text">
+            Upload your best photos, organize them into elegant albums,
+            add tags, share memories, and build your own creative space.
+        </p>
+
+        <div class="hero-actions">
+
+            <a href="{% url 'photo_list' %}"
+               class="btn btn-primary btn-lg">
+                Explore Photos
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'photo_create' %}"
+                   class="btn btn-outline-light btn-lg">
+                    Add Photo
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'register' %}"
+                   class="btn btn-outline-light btn-lg">
+                    Get Started
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <div class="row stats-row">
+
+            <div class="col-md-4 mb-3">
+                <div class="stat-box">
+                    <h3>{{ latest_photos|length }}</h3>
+                    <p>Latest photos</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="stat-box">
+                    <h3>{{ latest_albums|length }}</h3>
+                    <p>Latest albums</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="stat-box">
+                    <h3>∞</h3>
+                    <p>Creative moments</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="mb-5">
+
+    <div class="section-header">
+
+        <div>
+            <h2 class="section-title">
+                Latest Photos
+            </h2>
+
+            <p class="section-subtitle">
+                Fresh uploads from the community.
+            </p>
+        </div>
+
+        <a href="{% url 'photo_list' %}" class="btn btn-outline-light">
+            View All
+        </a>
+
+    </div>
+
+    <div class="row">
+
+        {% for photo in latest_photos %}
+
+            <div class="col-lg-4 col-md-6 mb-4">
+
+                <div class="card photo-card h-100">
+
+                    {% if photo.image %}
+
+                        <img src="{{ photo.image.url }}"
+                             class="card-img-top"
+                             alt="{{ photo.title }}">
+
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h5 class="fw-bold">
+                            {{ photo.title }}
+                        </h5>
+
+                        <p>
+                            {{ photo.description|truncatewords:14 }}
+                        </p>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+
+                            <small>
+                                By
+                                <a href="{% url 'profile' photo.user.id %}">
+                                    {{ photo.user.username }}
+                                </a>
+                            </small>
+
+                            <a href="{% url 'photo_detail' photo.id %}"
+                               class="btn btn-primary btn-sm">
+                                View
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+                No photos yet. Be the first to upload one.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<section>
+
+    <div class="section-header">
+
+        <div>
+            <h2 class="section-title">
+                Latest Albums
+            </h2>
+
+            <p class="section-subtitle">
+                Collections made for beautiful memories.
+            </p>
+        </div>
+
+        <a href="{% url 'album_list' %}" class="btn btn-outline-light">
+            View All
+        </a>
+
+    </div>
+
+    <div class="row">
+
+        {% for album in latest_albums %}
+
+            <div class="col-lg-4 col-md-6 mb-4">
+
+                <div class="card album-card h-100">
+
+                    <div class="card-body d-flex flex-column">
+
+                        <div class="album-icon">
+                            📁
+                        </div>
+
+                        <h5 class="fw-bold">
+                            {{ album.name }}
+                        </h5>
+
+                        <p>
+                            A curated collection of photos.
+                        </p>
+
+                        <span class="privacy-pill mb-4">
+                            {{ album.privacy }}
+                        </span>
+
+                        <div class="mt-auto">
+
+                            <a href="{% url 'album_detail' album.id %}"
+                               class="btn btn-primary w-100">
+                                View Album
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+                No albums yet. Create your first album.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

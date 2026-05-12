@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>{{ album.name }}</h1>
+<p>{{ album.description }}</p>
+
+<hr>
+
+<h3>Photos de cet album</h3>
+
+<div class="row">
+    {% for photo in album.photos.all %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                {% if photo.image %}
+                    <img src="{{ photo.image.url }}" class="card-img-top" style="height:250px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5>{{ photo.title }}</h5>
+                    <a href="{% url 'photo_detail' photo.id %}" class="btn btn-primary">
+                        Voir photo
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Aucune photo dans cet album.</p>
+    {% endfor %}
+</div>
+
+<a href="{% url 'album_list' %}" class="btn btn-dark">Retour</a>
+
+{% endblock %}

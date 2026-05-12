@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1 class="mb-4">Albums</h1>
+
+<div class="row">
+
+    {% for album in albums %}
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ album.name }}</h5>
+
+                    <p class="card-text">
+                        {{ album.description }}
+                    </p>
+
+                    <a href="{% url 'album_detail' album.id %}" class="btn btn-primary">
+                        Voir album
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    {% empty %}
+
+        <p>Aucun album disponible.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

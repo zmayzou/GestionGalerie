@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h1 class="mb-4">
+        Galerie Photos
+    </h1>
+
+    <!-- Search Form -->
+
+    <form method="GET" class="row g-2 mb-4">
+
+        <div class="col-md-10">
+
+            <input type="text"
+                   name="q"
+                   class="form-control"
+                   placeholder="Search photos..."
+                   value="{{ query|default:'' }}">
+
+        </div>
+
+        <div class="col-md-2">
+
+            <button type="submit"
+                    class="btn btn-dark w-100">
+
+                Search
+
+            </button>
+
+        </div>
+
+    </form>
+
+    <!-- Tag Filter -->
+
+    {% if tag %}
+
+        <div class="mb-4">
+
+            <p>
+
+                Filter by tag:
+
+                <span class="badge bg-dark">
+                    {{ tag }}
+                </span>
+
+                <a href="{% url 'photo_list' %}"
+                   class="btn btn-sm btn-outline-secondary ms-2">
+
+                    Clear
+
+                </a>
+
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <!-- Photos -->
+
+    <div class="row">
+
+        {% for photo in photos %}
+
+            <div class="col-md-4 mb-4">
+
+                <div class="card h-100 shadow-sm">
+
+                    {% if photo.image %}
+
+                        <img src="{{ photo.image.url }}"
+                             class="card-img-top"
+                             style="height:250px; object-fit:cover;">
+
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h5 class="card-title">
+                            {{ photo.title }}
+                        </h5>
+
+                        <p class="card-text">
+                            {{ photo.description|truncatewords:15 }}
+                        </p>
+
+                        <p class="mb-2">
+
+                            <small class="text-muted">
+
+                                By
+
+                                <a href="{% url 'profile' photo.user.id %}"
+                                   class="text-decoration-none">
+
+                                    {{ photo.user.username }}
+
+                                </a>
+
+                            </small>
+
+                        </p>
+
+                        <div class="mt-auto">
+
+                            <a href="{% url 'photo_detail' photo.id %}"
+                               class="btn btn-primary w-100">
+
+                                Voir détails
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>Aucune photo disponible.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+<nav class="mt-4">
+
+    <ul class="pagination justify-content-center">
+
+        {% if photos.has_previous %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?page={{ photos.previous_page_number }}">
+
+                    Previous
+
+                </a>
+
+            </li>
+
+        {% endif %}
+
+        <li class="page-item active">
+
+            <span class="page-link">
+
+                {{ photos.number }}
+
+            </span>
+
+        </li>
+
+        {% if photos.has_next %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?page={{ photos.next_page_number }}">
+
+                    Next
+
+                </a>
+
+            </li>
+
+        {% endif %}
+
+    </ul>
+
+</nav>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card mx-auto shadow-sm" style="max-width: 40rem;">
+
+    {% if photo.image %}
+        <img src="{{ photo.image.url }}"
+             class="card-img-top"
+             alt="{{ photo.title }}"
+             style="max-height:500px; object-fit:cover;">
+    {% endif %}
+
+    <div class="card-body">
+
+        <h2 class="card-title mb-3">
+            {{ photo.title }}
+        </h2>
+
+        <p class="card-text">
+            {{ photo.description }}
+        </p>
+
+        <p>
+            <strong>Location:</strong>
+            {{ photo.location }}
+        </p>
+
+        <p>
+            <strong>Date:</strong>
+            {{ photo.date }}
+        </p>
+
+        <p>
+            <strong>Posted by:</strong>
+
+            <a href="{% url 'profile' photo.user.id %}"
+               class="text-decoration-none">
+
+                {{ photo.user.username }}
+
+            </a>
+        </p>
+
+        <hr>
+
+        <h4 class="mb-3">
+            Tags
+        </h4>
+
+        {% for tag in photo.tags.all %}
+
+            <a href="{% url 'photo_list' %}?tag={{ tag.name }}"
+               class="badge bg-dark text-decoration-none me-1">
+
+                {{ tag.name }}
+
+            </a>
+
+        {% empty %}
+
+            <p>No tags</p>
+
+        {% endfor %}
+
+        <hr>
+
+        <h4 class="mb-3">
+            Comments
+        </h4>
+
+        {% for comment in photo.comment_set.all %}
+
+            <div class="border rounded p-3 mb-3">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <strong>
+
+                        <a href="{% url 'profile' comment.user.id %}"
+                           class="text-decoration-none">
+
+                            {{ comment.user.username }}
+
+                        </a>
+
+                    </strong>
+
+                    {% if request.user == comment.user %}
+
+                        <form action="{% url 'comment_delete' comment.id %}"
+                              method="POST" class="delete-form">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">
+
+                                Delete
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+                <p class="mt-2 mb-0">
+                    {{ comment.content }}
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <p>No comments</p>
+
+        {% endfor %}
+
+        <hr>
+
+        <h4 class="mb-3">
+            Add Comment
+        </h4>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                Add Comment
+
+            </button>
+
+        </form>
+
+        <hr>
+
+        <div class="d-flex gap-2">
+
+            <a href="{% url 'photo_list' %}"
+               class="btn btn-dark">
+
+                Retour
+
+            </a>
+
+            {% if request.user == photo.user %}
+
+                <a href="{% url 'photo_update' photo.id %}"
+                   class="btn btn-warning">
+
+                    Edit
+
+                </a>
+
+                <form action="{% url 'photo_delete' photo.id %}"
+                      method="POST" class="delete-form">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        Delete
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

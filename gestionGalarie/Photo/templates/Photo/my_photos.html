@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1 class="mb-4">
+    My Photos
+</h1>
+
+<div class="row">
+
+    {% for photo in photos %}
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card h-100">
+
+                {% if photo.image %}
+                    <img src="{{ photo.image.url }}"
+                         class="card-img-top">
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h5>
+                        {{ photo.title }}
+                    </h5>
+
+                    <a href="{% url 'photo_detail' photo.id %}"
+                       class="btn btn-dark">
+
+                        Details
+
+                    </a>
+                    <a href="{% url 'photo_update' photo.id %}" class="btn btn-warning mt-2">
+                        Edit
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <p>No photos yet.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

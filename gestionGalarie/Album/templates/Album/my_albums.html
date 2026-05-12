@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h1 class="fw-bold mb-0">
+        My Albums
+    </h1>
+
+    <a href="{% url 'album_create' %}"
+       class="btn btn-dark">
+
+        + Create Album
+
+    </a>
+
+</div>
+
+{% if albums %}
+
+    <div class="row">
+
+        {% for album in albums %}
+
+            <div class="col-lg-4 col-md-6 mb-4">
+
+                <div class="card h-100 shadow-sm border-0">
+
+                    <div class="card-body d-flex flex-column">
+
+                        <div class="mb-3">
+
+                            <h4 class="card-title fw-bold">
+
+                                {{ album.name }}
+
+                            </h4>
+
+                            <span class="badge bg-secondary">
+
+                                {{ album.privacy }}
+
+                            </span>
+
+                        </div>
+
+                        <p class="text-muted mb-4">
+
+                            {{ album.photos.count }} photos
+
+                        </p>
+
+                        <div class="mt-auto d-flex gap-2 flex-wrap">
+
+                            <a href="{% url 'album_detail' album.id %}"
+                               class="btn btn-primary btn-sm flex-fill">
+
+                                Details
+
+                            </a>
+
+                            <a href="{% url 'album_update' album.id %}"
+                               class="btn btn-warning btn-sm flex-fill">
+
+                                Edit
+
+                            </a>
+
+                            <form action="{% url 'album_delete' album.id %}"
+                                  method="POST"
+                                  class="delete-form flex-fill">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm w-100">
+
+                                    Delete
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body text-center py-5">
+
+            <h3 class="mb-3">
+                No albums yet
+            </h3>
+
+            <p class="text-muted mb-4">
+                Start by creating your first album.
+            </p>
+
+            <a href="{% url 'album_create' %}"
+               class="btn btn-dark">
+
+                Create Album
+
+            </a>
+
+        </div>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}
