@@ -6,8 +6,10 @@ from django.views import View
 from .models import Album
 from django.http import HttpResponseForbidden
 from django.contrib import messages
-
-
+from io import BytesIO
+from django.http import HttpResponse
+import os
+import zipfile
 
 class AlbumListe(View):
     def get(self, request):
@@ -15,13 +17,21 @@ class AlbumListe(View):
         return render(request, 'Album/album_list.html', {'albums': albums})
 
 
+from django.contrib import messages
+from django.shortcuts import render, redirect, get_object_or_404
+from django.views import View
+
 class AlbumDetail(View):
 
     def get(self, request, id):
 
-        album = get_object_or_404(Album, id=id)
+        album = get_object_or_404(
+            Album,
+            id=id
+        )
 
         # PUBLIC
+
         if album.privacy == 'public':
 
             return render(
@@ -31,15 +41,22 @@ class AlbumDetail(View):
             )
 
         # PRIVATE
+
         if album.privacy == 'private':
 
             if request.user != album.user:
 
-                return HttpResponseForbidden(
-                    "This album is private"
+                messages.error(
+                    request,
+                    "This album is private."
+                )
+
+                return redirect(
+                    'album_list'
                 )
 
         # SHARED
+
         if album.privacy == 'shared':
 
             if (
@@ -47,18 +64,31 @@ class AlbumDetail(View):
                 and request.user not in album.shared_with.all()
             ):
 
-                return HttpResponseForbidden("This album is shared only")
-        
-        return render(request,'Album/album_detail.html',{'album': album})
+                messages.error(
+                    request,
+                    "This album is shared only with selected users."
+                )
 
+                return redirect(
+                    'album_list'
+                )
+
+        return render(
+            request,
+            'Album/album_detail.html',
+            {'album': album}
+        )
 class AlbumCreate(LoginRequiredMixin, View):
 
     def get(self, request):
-        form = AlbumForm()
+        form = AlbumForm(user=request.user)
         return render(request, 'Album/album_create.html', {'form': form})
 
     def post(self, request):
-        form = AlbumForm(request.POST)
+        form = AlbumForm(
+            request.POST,
+            user=request.user
+            )
 
         if form.is_valid():
             album = form.save(commit=False)
@@ -79,13 +109,20 @@ class AlbumUpdate(LoginRequiredMixin, View):
 
     def get(self, request, id):
         album = get_object_or_404(Album, id=id, user=request.user)
-        form = AlbumForm(instance=album)
+        form = AlbumForm(
+            instance=album,
+            user=request.user
+        )
 
         return render(request, 'Album/album_update.html', {'form': form})
 
     def post(self, request, id):
         album = get_object_or_404(Album, id=id, user=request.user)
-        form = AlbumForm(request.POST, instance=album)
+        form = AlbumForm(
+            request.POST,
+            instance=album,
+            user=request.user
+        )
 
         if form.is_valid():
             form.save()
@@ -102,3 +139,37 @@ class AlbumDelete(LoginRequiredMixin, View):
         album.delete()
         messages.success(request, "Album deleted successfully")
         return redirect('my_albums')
+    
+class AlbumDownload(View):
+
+    def get(self, request, id):
+
+        album = get_object_or_404(Album, id=id)
+
+        zip_buffer = BytesIO()
+
+        with zipfile.ZipFile(zip_buffer, "w") as zip_file:
+
+            for photo in album.photos.all():
+
+                if photo.image:
+
+                    image_path = photo.image.path
+
+                    image_name = os.path.basename(image_path)
+
+                    zip_file.write(
+                        image_path,
+                        image_name
+                    )
+
+        zip_buffer.seek(0)
+
+        response = HttpResponse(
+            zip_buffer,
+            content_type="application/zip"
+        )
+
+        response["Content-Disposition"] = f'attachment; filename="{album.name}.zip"'
+
+        return response

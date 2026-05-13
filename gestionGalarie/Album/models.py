@@ -13,6 +13,16 @@ class Album(models.Model):
 
     name = models.CharField(max_length=100)
 
-    privacy = models.CharField(max_length=50)
+    PRIVACY_CHOICES = [
+        ('public', 'Public'),
+        ('private', 'Private'),
+        ('shared', 'Shared'),
+    ]
+
+    privacy = models.CharField(
+        max_length=20,
+        choices=PRIVACY_CHOICES,
+        default='public'
+    )
 
     createdAt = models.DateTimeField(auto_now_add=True)
